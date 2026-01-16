@@ -1,19 +1,17 @@
-import { useState } from 'react'
-import { invoke } from '@tauri-apps/api/core'
+import { Navbar } from './components/navbar'
+import { Toaster } from '@/components/ui/sonner'
 
 function App() {
-  const [greetMsg, setGreetMsg] = useState('')
-  const [name, setName] = useState('')
-
-  async function greet() {
-    // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-    setGreetMsg(await invoke('greet', { name }))
-  }
-
   return (
-    <main>
-      <h1>Welcome to Tauri + React</h1>
-    </main>
+    <div className='bg-background text-foreground min-h-screen'>
+      <Navbar />
+      <main className='relative flex flex-col'>
+        <div className='container self-center bg-red-500'>
+          <h1>Welcome to Tauri + React</h1>
+        </div>
+      </main>
+      <Toaster />
+    </div>
   )
 }
 
