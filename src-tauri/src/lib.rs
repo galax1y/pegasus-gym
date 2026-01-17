@@ -1,8 +1,6 @@
-// Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-#[tauri::command]
-fn greet(name: &str) -> String {
-    format!("Hello, {}! You've been greeted from Rust!", name)
-}
+use tauri_plugin_sql::{Migration, MigrationKind};
+
+mod commands;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -11,9 +9,81 @@ pub fn run() {
         // Solves a Linux WebKit / Wayland issue
         std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
     }
+
+    let migrations = vec![
+        Migration {
+            version: 1,
+            description: "create exercise and workout tables and workout_exercises join table",
+            sql: "
+                CREATE TABLE IF NOT EXISTS exercises 
+                (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    name TEXT NOT NULL,
+                    image BLOB
+                );
+                CREATE TABLE IF NOT EXISTS workouts
+                (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    title TEXT NOT NULL,
+                    description TEXT
+                );
+                CREATE TABLE IF NOT EXISTS workout_exercises
+                (
+                    workout_id INT NOT NULL,
+                    exercise_id INT NOT NULL,
+                    position INT,
+
+                    PRIMARY KEY(workout_id, exercise_id),
+
+                    FOREIGN KEY(workout_id) REFERENCES workouts(id) ON DELETE CASCADE,
+                    FOREIGN KEY(exercise_id) REFERENCES exercises(id) ON DELETE CASCADE
+                );
+            ",
+            kind: MigrationKind::Up
+        },
+        Migration {
+            version: 2,
+            description: "create session table and session_exercises join table",
+            sql: "
+                CREATE TABLE sessions 
+                (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    workout_id INT NOT NULL,
+                    performed_at TEXT NOT NULL,
+                    notes TEXT,
+
+                    FOREIGN KEY (workout_id) REFERENCES workouts(id) ON DELETE CASCADE
+                );
+
+                CREATE TABLE session_exercises
+                (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    session_id INT NOT NULL,
+                    exercise_id INT NOT NULL,
+
+                    position INT,
+                    weight INT,
+                    sets INT,
+                    reps INT,
+                    duration_minutes INT,
+                    
+                    FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE,
+                    FOREIGN KEY (exercise_id) REFERENCES exercises(id) ON DELETE CASCADE,
+                    UNIQUE(session_id, exercise_id)
+                );
+            ",
+            kind: MigrationKind::Up,
+        }
+    ];
+
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
-        .invoke_handler(tauri::generate_handler![greet])
+        .plugin(
+            tauri_plugin_sql::Builder::default()
+                .add_migrations("sqlite:pegasus_gym.db", migrations)
+                .build()
+        )
+        .invoke_handler(tauri::generate_handler![commands::greet])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
