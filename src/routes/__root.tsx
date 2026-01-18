@@ -14,9 +14,8 @@ function RootComponent() {
       <Navbar />
       <div className='bg-background text-foreground min-h-screen flex flex-col'>
         <Outlet />
-        <Toaster />
       </div>
-
+      <Toaster theme='dark' richColors position='bottom-center' />
       <TanStackRouterDevtools />
     </>
   )

@@ -1,8 +1,10 @@
 import { z } from 'zod'
-import { useQuery } from '@tanstack/react-query'
+import { toast } from 'sonner'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
+import { useNavigate, useRouter } from '@tanstack/react-router'
 import { CheckCircledIcon, GearIcon } from '@radix-ui/react-icons'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -27,6 +29,7 @@ import {
 
 import { cn } from '@/lib/utils'
 
+import { createWorkout } from '@/data/mutations/create-workout'
 import { fetchExercisesOptions } from '@/data/queries/fetch-exercises'
 
 const exerciseSchema = z.object({
@@ -38,13 +41,14 @@ const exerciseSchema = z.object({
     .nonnegative({ error: `'position' should not be negative.` }),
 })
 
-const createWorkoutSchema = z.object({
+export const createWorkoutSchema = z.object({
   title: z.string().min(3, 'Workout title should be more descriptive.'),
   description: z.string().max(100, { error: 'Max 100 characters.' }).optional(),
   exercises: z
     .array(exerciseSchema)
     .min(1, { error: 'Workout should have at least one exercise.' }),
 })
+export type CreateWorkoutSchema = z.infer<typeof createWorkoutSchema>
 
 export function CreateWorkoutForm() {
   const { data: exercises, isPending } = useQuery(fetchExercisesOptions)
@@ -58,10 +62,31 @@ export function CreateWorkoutForm() {
     },
   })
 
+  const router = useRouter()
+
+  const queryClient = useQueryClient()
+  const {
+    mutate,
+    isPending: isMutationPending,
+    isSuccess,
+  } = useMutation({
+    mutationFn: createWorkout,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['workouts'] })
+      toast.success('Workout created successfully.')
+      router.navigate({ to: '/' })
+    },
+    onError: (err) => {
+      toast.error(JSON.stringify(err))
+    },
+  })
+
   function onSubmit(data: z.infer<typeof createWorkoutSchema>) {
-    console.log('On submit')
-    const { title, description, exercises } = data
-    console.log('Form values:', title, description, exercises)
+    mutate({
+      title: data.title,
+      description: data.description,
+      exercises: data.exercises,
+    })
   }
 
   return (
@@ -202,10 +227,20 @@ export function CreateWorkoutForm() {
       </form>
 
       <Field className='flex justify-end mt-6' orientation='horizontal'>
-        <Button variant='outline' size='lg' onClick={() => form.reset()}>
+        <Button
+          variant='outline'
+          size='lg'
+          onClick={() => form.reset()}
+          disabled={isMutationPending || isSuccess}
+        >
           Reset
         </Button>
-        <Button type='submit' size='lg' form='create-workout-form'>
+        <Button
+          type='submit'
+          form='create-workout-form'
+          size='lg'
+          disabled={isMutationPending || isSuccess}
+        >
           Submit
         </Button>
       </Field>

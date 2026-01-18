@@ -1,10 +1,10 @@
-import Database from '@tauri-apps/plugin-sql'
 import { queryOptions } from '@tanstack/react-query'
+
+import { db } from '../db'
 
 import Exercise from '@/models/exercise'
 
 const fetchExercises = async (): Promise<Exercise[]> => {
-  const db = await Database.load('sqlite:pegasus_gym.db')
   return await db.select('SELECT * FROM exercises')
 }
 
