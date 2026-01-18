@@ -1,0 +1,214 @@
+import { z } from 'zod'
+import { useQuery } from '@tanstack/react-query'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { Controller, useForm } from 'react-hook-form'
+import { CheckCircledIcon, GearIcon } from '@radix-ui/react-icons'
+
+import { Input } from '@/components/ui/input'
+import { Button } from '@/components/ui/button'
+import { Large } from '@/components/ui/typography'
+import { Checkbox } from '@/components/ui/checkbox'
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupText,
+  InputGroupTextarea,
+} from '@/components/ui/input-group'
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+} from '@/components/ui/field'
+
+import { cn } from '@/lib/utils'
+
+import { fetchExercisesOptions } from '@/data/queries/fetch-exercises'
+
+const exerciseSchema = z.object({
+  exercise_id: z
+    .number({ error: `'exercise_id' should be a number.` })
+    .positive({ error: `Invalid 'exercise_id'.` }),
+  position: z
+    .number({ error: `'position' should be a number.` })
+    .nonnegative({ error: `'position' should not be negative.` }),
+})
+
+const createWorkoutSchema = z.object({
+  title: z.string().min(3, 'Workout title should be more descriptive.'),
+  description: z.string().max(100, { error: 'Max 100 characters.' }).optional(),
+  exercises: z
+    .array(exerciseSchema)
+    .min(1, { error: 'Workout should have at least one exercise.' }),
+})
+
+export function CreateWorkoutForm() {
+  const { data: exercises, isPending } = useQuery(fetchExercisesOptions)
+
+  const form = useForm<z.infer<typeof createWorkoutSchema>>({
+    resolver: zodResolver(createWorkoutSchema),
+    defaultValues: {
+      title: '',
+      description: '',
+      exercises: [],
+    },
+  })
+
+  function onSubmit(data: z.infer<typeof createWorkoutSchema>) {
+    console.log('On submit')
+    const { title, description, exercises } = data
+    console.log('Form values:', title, description, exercises)
+  }
+
+  return (
+    <>
+      <form id='create-workout-form' onSubmit={form.handleSubmit(onSubmit)}>
+        <FieldGroup className='grid lg:grid-cols-2 px-3'>
+          <div className='space-y-4'>
+            <Controller
+              name='title'
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <Field>
+                  <FieldLabel>Workout name</FieldLabel>
+                  <Input
+                    {...field}
+                    id='create-workout-form-title'
+                    aria-invalid={fieldState.invalid}
+                    placeholder='ex.: Push workout'
+                    className='max-w-1/2'
+                  />
+                  {fieldState.invalid && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
+                </Field>
+              )}
+            />
+
+            <Controller
+              name='description'
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <Field className=''>
+                  <FieldLabel>Description</FieldLabel>
+                  <InputGroup>
+                    <InputGroupTextarea
+                      {...field}
+                      id='create-workout-form-description'
+                      placeholder='ex.: Push workout'
+                      rows={2}
+                      aria-invalid={fieldState.invalid}
+                      className='min-h-12 resize-none'
+                    />
+                    <InputGroupAddon align='block-end'>
+                      <InputGroupText className='tabular-nums'>
+                        {field.value ? field.value.length : 0}/100 characters
+                      </InputGroupText>
+                    </InputGroupAddon>
+                  </InputGroup>
+
+                  {fieldState.invalid && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
+                </Field>
+              )}
+            />
+          </div>
+
+          <div className='w-full'>
+            {isPending ? (
+              <GearIcon />
+            ) : (
+              <Controller
+                name='exercises'
+                control={form.control}
+                render={({ field, fieldState }) => (
+                  <FieldSet>
+                    <FieldContent>
+                      <FieldLegend variant='label'>Exercises</FieldLegend>
+                      <FieldDescription>
+                        Choose the exercises to be fulfilled in the workout.
+                      </FieldDescription>
+                    </FieldContent>
+
+                    <FieldGroup data-slot='checkbox-group'>
+                      {exercises!.map((exercise) => {
+                        const isSelected = field.value.find(
+                          (entry) => entry.exercise_id == exercise.id,
+                        )
+
+                        return (
+                          <Field
+                            key={exercise.id}
+                            orientation='horizontal'
+                            data-invalid={fieldState.invalid}
+                            className={cn(
+                              'rounded-sm odd:bg-input even:bg-card border-2 border-dashed p-2',
+                              isSelected &&
+                                'border-2 border-solid border-primary',
+                            )}
+                          >
+                            <Checkbox
+                              id={`create-workout-form-exercise-${exercise.id}`}
+                              name={field.name}
+                              aria-invalid={fieldState.invalid}
+                              checked={field.value.some(
+                                (entry) => entry.exercise_id == exercise.id,
+                              )}
+                              className='hidden'
+                              onCheckedChange={(checked) => {
+                                const newValue = checked
+                                  ? [
+                                      ...field.value,
+                                      {
+                                        exercise_id: exercise.id,
+                                        position: field.value.length,
+                                      },
+                                    ]
+                                  : field.value.filter(
+                                      (entry) =>
+                                        entry.exercise_id !== exercise.id,
+                                    )
+                                field.onChange(newValue)
+                              }}
+                            />
+                            <FieldLabel
+                              className='flex items-center space-x-2 py-4'
+                              htmlFor={`create-workout-form-exercise-${exercise.id}`}
+                            >
+                              <img src='/favicon.ico' className='w-16 h-16' />
+                              <Large>{exercise.name}</Large>
+                              {isSelected && (
+                                <CheckCircledIcon className='ml-auto text-green-600 w-6 h-6' />
+                              )}
+                            </FieldLabel>
+                          </Field>
+                        )
+                      })}
+                    </FieldGroup>
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
+                  </FieldSet>
+                )}
+              />
+            )}
+          </div>
+        </FieldGroup>
+      </form>
+
+      <Field className='flex justify-end mt-6' orientation='horizontal'>
+        <Button variant='outline' size='lg' onClick={() => form.reset()}>
+          Reset
+        </Button>
+        <Button type='submit' size='lg' form='create-workout-form'>
+          Submit
+        </Button>
+      </Field>
+    </>
+  )
+}

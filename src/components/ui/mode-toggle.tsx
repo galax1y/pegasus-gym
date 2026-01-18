@@ -10,7 +10,6 @@ export function ModeToggle() {
     <Button
       className='mr-4 aspect-square h-full'
       variant='ghost'
-      size='icon-sm'
       onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
     >
       <SunIcon className='h-[1.2rem] w-[1.2rem] scale-0 rotate-90 transition-transform duration-500 ease-in-out dark:scale-100 dark:rotate-0' />

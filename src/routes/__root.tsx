@@ -1,0 +1,23 @@
+import { Toaster } from 'sonner'
+import { Outlet, createRootRoute } from '@tanstack/react-router'
+import { TanStackRouterDevtools } from '@tanstack/react-router-devtools'
+
+import { Navbar } from '@/components/navbar'
+
+export const Route = createRootRoute({
+  component: RootComponent,
+})
+
+function RootComponent() {
+  return (
+    <>
+      <Navbar />
+      <div className='bg-background text-foreground min-h-screen flex flex-col'>
+        <Outlet />
+        <Toaster />
+      </div>
+
+      <TanStackRouterDevtools />
+    </>
+  )
+}
