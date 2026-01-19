@@ -1,15 +1,15 @@
 import { z } from 'zod'
 import { toast } from 'sonner'
+import { useRouter } from '@tanstack/react-router'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
-import { useNavigate, useRouter } from '@tanstack/react-router'
 import { CheckCircledIcon, GearIcon } from '@radix-ui/react-icons'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
-import { Large } from '@/components/ui/typography'
 import { Checkbox } from '@/components/ui/checkbox'
+import { Large, Small } from '@/components/ui/typography'
 import {
   InputGroup,
   InputGroupAddon,
@@ -29,6 +29,7 @@ import {
 
 import { cn } from '@/lib/utils'
 
+import Exercise from '@/models/exercise'
 import { createWorkout } from '@/data/mutations/create-workout'
 import { fetchExercisesOptions } from '@/data/queries/fetch-exercises'
 
@@ -40,6 +41,7 @@ const exerciseSchema = z.object({
     .number({ error: `'position' should be a number.` })
     .nonnegative({ error: `'position' should not be negative.` }),
 })
+export type ExerciseSchema = z.infer<typeof exerciseSchema>
 
 export const createWorkoutSchema = z.object({
   title: z.string().min(3, 'Workout title should be more descriptive.'),
@@ -86,6 +88,34 @@ export function CreateWorkoutForm() {
       title: data.title,
       description: data.description,
       exercises: data.exercises,
+    })
+  }
+
+  const appendExercise = (field: any, exercise: Exercise) => {
+    return [
+      ...field.value,
+      {
+        exercise_id: exercise.id,
+        position: field.value.length,
+      },
+    ]
+  }
+
+  const removeExercise = (field: any, exercise: Exercise) => {
+    const exercisePosition = field.value.find(
+      (entry: ExerciseSchema) => entry.exercise_id === exercise.id,
+    ).position
+
+    const removed: ExerciseSchema[] = field.value.filter(
+      (entry: ExerciseSchema) => entry.exercise_id !== exercise.id,
+    )
+
+    return removed.map((entry: ExerciseSchema) => {
+      if (entry.position > exercisePosition) {
+        entry.position--
+      }
+
+      return entry
     })
   }
 
@@ -162,7 +192,7 @@ export function CreateWorkoutForm() {
 
                     <FieldGroup data-slot='checkbox-group'>
                       {exercises!.map((exercise) => {
-                        const isSelected = field.value.find(
+                        const selectedExercise = field.value.find(
                           (entry) => entry.exercise_id == exercise.id,
                         )
 
@@ -173,7 +203,7 @@ export function CreateWorkoutForm() {
                             data-invalid={fieldState.invalid}
                             className={cn(
                               'rounded-sm odd:bg-input even:bg-card border-2 border-dashed p-2',
-                              isSelected &&
+                              selectedExercise &&
                                 'border-2 border-solid border-primary',
                             )}
                           >
@@ -187,17 +217,8 @@ export function CreateWorkoutForm() {
                               className='hidden'
                               onCheckedChange={(checked) => {
                                 const newValue = checked
-                                  ? [
-                                      ...field.value,
-                                      {
-                                        exercise_id: exercise.id,
-                                        position: field.value.length,
-                                      },
-                                    ]
-                                  : field.value.filter(
-                                      (entry) =>
-                                        entry.exercise_id !== exercise.id,
-                                    )
+                                  ? appendExercise(field, exercise)
+                                  : removeExercise(field, exercise)
                                 field.onChange(newValue)
                               }}
                             />
@@ -206,8 +227,13 @@ export function CreateWorkoutForm() {
                               htmlFor={`create-workout-form-exercise-${exercise.id}`}
                             >
                               <img src='/favicon.ico' className='w-16 h-16' />
-                              <Large>{exercise.name}</Large>
-                              {isSelected && (
+                              <div>
+                                <Large>{exercise.name}</Large>
+                                <Small>
+                                  Position: {selectedExercise?.position}
+                                </Small>
+                              </div>
+                              {selectedExercise && (
                                 <CheckCircledIcon className='ml-auto text-green-600 w-6 h-6' />
                               )}
                             </FieldLabel>
