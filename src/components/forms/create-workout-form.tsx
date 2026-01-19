@@ -55,7 +55,7 @@ export type CreateWorkoutSchema = z.infer<typeof createWorkoutSchema>
 export function CreateWorkoutForm() {
   const { data: exercises, isPending } = useQuery(fetchExercisesOptions)
 
-  const form = useForm<z.infer<typeof createWorkoutSchema>>({
+  const form = useForm<CreateWorkoutSchema>({
     resolver: zodResolver(createWorkoutSchema),
     defaultValues: {
       title: '',
@@ -83,7 +83,7 @@ export function CreateWorkoutForm() {
     },
   })
 
-  function onSubmit(data: z.infer<typeof createWorkoutSchema>) {
+  function onSubmit(data: CreateWorkoutSchema) {
     mutate({
       title: data.title,
       description: data.description,

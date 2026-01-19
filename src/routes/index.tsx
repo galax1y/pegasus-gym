@@ -29,11 +29,13 @@ function App() {
               <TabsTrigger value='exercises'>Exercises</TabsTrigger>
             </TabsList>
 
-            <div>
-              <Button variant='ghost' size='icon'>
-                <PlusIcon />
-              </Button>
-              <Link to='/new/workout'>New workout</Link>
+            <div className='space-x-2'>
+              <Link to='/new/exercise'>
+                <Button size='sm'>New exercise</Button>
+              </Link>
+              <Link to='/new/workout'>
+                <Button size='sm'>New workout</Button>
+              </Link>
             </div>
           </div>
 
