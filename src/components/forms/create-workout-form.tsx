@@ -43,7 +43,7 @@ const exerciseSchema = z.object({
 })
 export type ExerciseSchema = z.infer<typeof exerciseSchema>
 
-export const createWorkoutSchema = z.object({
+const createWorkoutSchema = z.object({
   title: z.string().min(3, 'Workout title should be more descriptive.'),
   description: z.string().max(100, { error: 'Max 100 characters.' }).optional(),
   exercises: z
@@ -65,8 +65,8 @@ export function CreateWorkoutForm() {
   })
 
   const router = useRouter()
-
   const queryClient = useQueryClient()
+
   const {
     mutate,
     isPending: isMutationPending,
@@ -226,7 +226,7 @@ export function CreateWorkoutForm() {
                               className='flex items-center space-x-2 py-4'
                               htmlFor={`create-workout-form-exercise-${exercise.id}`}
                             >
-                              <img src='/favicon.ico' className='w-16 h-16' />
+                              <img src={exercise.image} />
                               <div>
                                 <Large>{exercise.name}</Large>
                                 <Small>

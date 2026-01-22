@@ -1,7 +1,8 @@
 type Exercise = {
   id: number
   name: string
-  image: Blob
+  image: string
+  image_type: string
 }
 
 export default Exercise

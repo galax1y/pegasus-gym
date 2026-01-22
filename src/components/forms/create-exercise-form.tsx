@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { toast } from 'sonner'
+import { useRouter } from '@tanstack/react-router'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -44,6 +45,7 @@ export function CreateExerciseForm() {
   }
 
   const queryClient = useQueryClient()
+  const router = useRouter()
 
   const {
     mutate,
@@ -54,6 +56,7 @@ export function CreateExerciseForm() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['exercises'] })
       toast.success('Exercise created successfully.')
+      router.navigate({ to: '/' })
     },
     onError: (err) => {
       toast.error(JSON.stringify(err))
@@ -92,7 +95,7 @@ export function CreateExerciseForm() {
                 <FileInput
                   {...field}
                   multiple={false}
-                  accept='image/*'
+                  accept='image/png,image/jpeg/,image/webp'
                   showPreview
                   previewSize='sm'
                   maxSize={5 * 1024 * 1024} // 5 MB

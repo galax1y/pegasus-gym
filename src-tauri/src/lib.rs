@@ -19,7 +19,9 @@ pub fn run() {
                 (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     name TEXT NOT NULL,
-                    image BLOB
+                    image TEXT NOT NULL,
+                    image_type TEXT NOT NULL
+                        CHECK (image_type IN ('image/png', 'image/webp', 'image/jpeg'))
                 );
                 CREATE TABLE IF NOT EXISTS workouts
                 (
