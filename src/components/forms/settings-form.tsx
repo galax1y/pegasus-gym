@@ -1,11 +1,14 @@
 import z from 'zod'
 import { toast } from 'sonner'
+import { TargetIcon } from '@radix-ui/react-icons'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
+import { Dumbbell, UtensilsCrossed } from 'lucide-react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
+import { Small } from '@/components/ui/typography'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
   Field,
@@ -13,8 +16,14 @@ import {
   FieldGroup,
   FieldLabel,
 } from '@/components/ui/field'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
 
-import Settings from '@/models/settings'
 import { upsertSettings } from '@/data/mutations/user-settings'
 import { fetchSettingsOptions } from '@/data/queries/fetch-settings'
 
@@ -30,10 +39,6 @@ const userSettingsSchema = z.object({
     .nonnegative({ error: 'This field cannot be negative.' }),
 })
 export type UserSettingsSchema = z.infer<typeof userSettingsSchema>
-
-interface SettingsFormProps {
-  settings: Settings | undefined
-}
 
 export function SettingsForm() {
   const { data: settings, isPending } = useQuery(fetchSettingsOptions)
@@ -53,15 +58,11 @@ export function SettingsForm() {
 
   const queryClient = useQueryClient()
 
-  const {
-    mutate,
-    isPending: isMutationPending,
-    isSuccess,
-  } = useMutation({
+  const { mutate, isPending: isMutationPending } = useMutation({
     mutationFn: upsertSettings,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['settings'] })
-      toast.success('Settings were created/updated successfully.')
+      toast.success('Settings were created / updated successfully.')
     },
     onError: (err) => {
       console.error(err)
@@ -83,103 +84,157 @@ export function SettingsForm() {
   }
 
   return (
-    <>
-      <form id='settings-form' onSubmit={form.handleSubmit(onSubmit)}>
-        <FieldGroup className='grid px-3'>
-          <div className='space-y-4'>
-            <Controller
-              name='goal_weight'
-              control={form.control}
-              render={({ field, fieldState }) => (
-                <Field>
-                  <FieldLabel>Your weight goal</FieldLabel>
-                  <Input
-                    {...field}
-                    id='settings-form-goal_weight'
-                    aria-invalid={fieldState.invalid}
-                    placeholder='75 kg'
-                    type='number'
-                    inputMode='numeric'
-                    pattern='[0-9]*'
-                    onChange={(e) => {
-                      const { value } = e.target
-                      field.onChange(value === '' ? null : Number(value))
-                    }}
-                  />
-                  {fieldState.invalid && (
-                    <FieldError errors={[fieldState.error]} />
-                  )}
-                </Field>
-              )}
-            />
+    <Card className='max-w-2xl'>
+      <CardHeader>
+        <CardTitle>Your Goals</CardTitle>
+        <CardDescription>
+          Set your personal targets to help track your progress
+        </CardDescription>
+      </CardHeader>
 
-            <Controller
-              name='goal_weekly_workouts'
-              control={form.control}
-              render={({ field, fieldState }) => (
-                <Field>
-                  <FieldLabel>How many workouts a week?</FieldLabel>
-                  <Input
-                    {...field}
-                    id='settings-form-goal_weekly_workouts'
-                    aria-invalid={fieldState.invalid}
-                    placeholder='42 workouts a week'
-                    type='number'
-                    inputMode='numeric'
-                    pattern='[0-9]*'
-                    onChange={(e) => {
-                      const { value } = e.target
-                      field.onChange(value === '' ? null : Number(value))
-                    }}
-                  />
-                  {fieldState.invalid && (
-                    <FieldError errors={[fieldState.error]} />
-                  )}
-                </Field>
-              )}
-            />
+      <CardContent>
+        <form id='settings-form' onSubmit={form.handleSubmit(onSubmit)}>
+          <FieldGroup className='space-y-6'>
+            <div className='space-y-6'>
+              <Controller
+                name='goal_weight'
+                control={form.control}
+                render={({ field, fieldState }) => (
+                  <Field>
+                    <FieldLabel
+                      htmlFor='settings-form-goal_weight'
+                      className='flex items-center gap-2 font-medium'
+                    >
+                      <TargetIcon className='w-4 h-4 text-muted-foreground' />
+                      Weight Goal
+                    </FieldLabel>
+                    <div className='relative'>
+                      <Input
+                        {...field}
+                        id='settings-form-goal_weight'
+                        aria-invalid={fieldState.invalid}
+                        placeholder='Enter your target weight'
+                        type='number'
+                        inputMode='numeric'
+                        pattern='[0-9]*'
+                        onChange={(e) => {
+                          const { value } = e.target
+                          field.onChange(value === '' ? null : Number(value))
+                        }}
+                        className='pr-12'
+                      />
 
-            <Controller
-              name='goal_daily_meals'
-              control={form.control}
-              render={({ field, fieldState }) => (
-                <Field>
-                  <FieldLabel>
-                    How many meals are you aiming for daily?
-                  </FieldLabel>
-                  <Input
-                    {...field}
-                    id='settings-form-goal_daily_meals'
-                    aria-invalid={fieldState.invalid}
-                    placeholder='5 meals'
-                    type='number'
-                    inputMode='numeric'
-                    pattern='[0-9]*'
-                    onChange={(e) => {
-                      const { value } = e.target
-                      field.onChange(value === '' ? null : Number(value))
-                    }}
-                  />
-                  {fieldState.invalid && (
-                    <FieldError errors={[fieldState.error]} />
-                  )}
-                </Field>
-              )}
-            />
-          </div>
-        </FieldGroup>
-      </form>
+                      <span className='absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground'>
+                        kg
+                      </span>
+                    </div>
+                    <Small className='font-normal text-xs text-muted-foreground'>
+                      Your target body weight to achieve
+                    </Small>
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
+                  </Field>
+                )}
+              />
 
-      <Field className='flex justify-end mt-6' orientation='horizontal'>
+              <Controller
+                name='goal_weekly_workouts'
+                control={form.control}
+                render={({ field, fieldState }) => (
+                  <Field>
+                    <FieldLabel
+                      htmlFor='settings-form-goal_weekly_workouts'
+                      className='flex items-center gap-2 font-medium'
+                    >
+                      <Dumbbell className='w-4 h-4 text-muted-foreground' />
+                      Weekly Workouts Goal
+                    </FieldLabel>
+                    <div className='relative'>
+                      <Input
+                        {...field}
+                        id='settings-form-goal_weekly_workouts'
+                        aria-invalid={fieldState.invalid}
+                        placeholder='Enter number of workouts'
+                        type='number'
+                        inputMode='numeric'
+                        pattern='[0-9]*'
+                        onChange={(e) => {
+                          const { value } = e.target
+                          field.onChange(value === '' ? null : Number(value))
+                        }}
+                        className='pr-20'
+                      />
+                      <span className='absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground'>
+                        per week
+                      </span>
+                    </div>
+                    <Small className='font-normal text-xs text-muted-foreground'>
+                      How many workout sessions you aim for each week
+                    </Small>
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
+                  </Field>
+                )}
+              />
+
+              <Controller
+                name='goal_daily_meals'
+                control={form.control}
+                render={({ field, fieldState }) => (
+                  <Field>
+                    <FieldLabel
+                      htmlFor='settings-form-goal_daily_meals'
+                      className='flex items-center gap-2 font-medium'
+                    >
+                      <UtensilsCrossed className='w-4 h-4 text-muted-foreground' />
+                      Daily Meals Amount
+                    </FieldLabel>
+                    <div className='relative'>
+                      <Input
+                        {...field}
+                        id='settings-form-goal_daily_meals'
+                        aria-invalid={fieldState.invalid}
+                        placeholder='Enter number of meals'
+                        type='number'
+                        inputMode='numeric'
+                        pattern='[0-9]*'
+                        onChange={(e) => {
+                          const { value } = e.target
+                          field.onChange(value === '' ? null : Number(value))
+                        }}
+                        className='pr-20'
+                      />
+                      <span className='absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground'>
+                        per day
+                      </span>
+                    </div>
+                    <Small className='font-normal text-xs text-muted-foreground'>
+                      Number of meals you plan to eat daily
+                    </Small>
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
+                  </Field>
+                )}
+              />
+            </div>
+          </FieldGroup>
+        </form>
+      </CardContent>
+
+      <Field className='w-full px-4' orientation='horizontal'>
         <Button
           type='submit'
           form='settings-form'
           size='lg'
           disabled={isMutationPending}
+          className='w-full'
         >
-          Submit
+          Save Goals
         </Button>
       </Field>
-    </>
+    </Card>
   )
 }

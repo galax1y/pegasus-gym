@@ -1,7 +1,6 @@
+import { Settings } from 'lucide-react'
 import { createFileRoute } from '@tanstack/react-router'
 
-import { Separator } from '@/components/ui/separator'
-import { H2, Muted } from '@/components/ui/typography'
 import { SettingsForm } from '@/components/forms/settings-form'
 
 export const Route = createFileRoute('/settings/')({
@@ -12,14 +11,19 @@ function RouteComponent() {
   return (
     <main className='relative flex flex-col flex-1'>
       <section className='my-6 self-center container flex-1'>
-        <div>
-          <H2 className='border-none'>User settings</H2>
-          <Muted>
-            Update the user settings to best fill your fitness goals.
-          </Muted>
+        <div className='mb-8 flex items-center gap-3'>
+          <div className='flex h-10 w-10 items-center justify-center rounded-lg bg-primary'>
+            <Settings className='h-5 w-5 text-primary-foreground' />
+          </div>
+          <div>
+            <h1 className='text-2xl font-semibold tracking-tight text-foreground'>
+              Settings
+            </h1>
+            <p className='text-sm text-muted-foreground'>
+              Configure your fitness and nutrition goals
+            </p>
+          </div>
         </div>
-
-        <Separator className='my-3' />
 
         <SettingsForm />
       </section>
