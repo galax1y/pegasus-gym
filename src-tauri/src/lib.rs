@@ -47,7 +47,7 @@ pub fn run() {
             version: 2,
             description: "create session table and session_exercises join table",
             sql: "
-                CREATE TABLE sessions 
+                CREATE TABLE IF NOT EXISTS sessions 
                 (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     workout_id INT NOT NULL,
@@ -57,7 +57,7 @@ pub fn run() {
                     FOREIGN KEY (workout_id) REFERENCES workouts(id) ON DELETE CASCADE
                 );
 
-                CREATE TABLE session_exercises
+                CREATE TABLE IF NOT EXISTS session_exercises
                 (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     session_id INT NOT NULL,
@@ -75,6 +75,20 @@ pub fn run() {
                 );
             ",
             kind: MigrationKind::Up,
+        },
+        Migration {
+            version: 3,
+            description: "create settings table",
+            sql: "
+                CREATE TABLE IF NOT EXISTS user_settings
+                (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    goal_weight INT NOT NULL,
+                    goal_daily_meals INT NOT NULL,
+                    goal_weekly_workouts INT NOT NULL
+                )
+            ",
+            kind: MigrationKind::Up
         }
     ];
 

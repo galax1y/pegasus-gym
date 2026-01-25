@@ -1,6 +1,11 @@
 import { Link } from '@tanstack/react-router'
 import { getCurrentWindow } from '@tauri-apps/api/window'
-import { Cross1Icon, MinusIcon, SquareIcon } from '@radix-ui/react-icons'
+import {
+  Cross1Icon,
+  GearIcon,
+  MinusIcon,
+  SquareIcon,
+} from '@radix-ui/react-icons'
 
 import { Button } from '@/components/ui/button'
 import { ModeToggle } from '@/components/ui/mode-toggle'
@@ -22,7 +27,15 @@ export function Navbar() {
         </Link>
 
         <div className='text-foreground flex items-center'>
-          <ModeToggle />
+          <div className='flex items-center gap-1 mr-4'>
+            <Link to='/settings'>
+              <Button variant='ghost' size='icon-sm'>
+                <GearIcon />
+              </Button>
+            </Link>
+
+            <ModeToggle />
+          </div>
 
           <Button
             className='group bg-accent text-foreground hover:bg-card rounded-none transition-colors'
