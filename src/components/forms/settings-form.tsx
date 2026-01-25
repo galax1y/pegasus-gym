@@ -1,6 +1,7 @@
 import z from 'zod'
 import { toast } from 'sonner'
 import { TargetIcon } from '@radix-ui/react-icons'
+import { useRouter } from '@tanstack/react-router'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
 import { Dumbbell, UtensilsCrossed } from 'lucide-react'
@@ -9,7 +10,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Small } from '@/components/ui/typography'
-import { Skeleton } from '@/components/ui/skeleton'
 import {
   Field,
   FieldError,
@@ -41,11 +41,7 @@ const userSettingsSchema = z.object({
 export type UserSettingsSchema = z.infer<typeof userSettingsSchema>
 
 export function SettingsForm() {
-  const { data: settings, isPending } = useQuery(fetchSettingsOptions)
-
-  if (isPending) {
-    return <Skeleton className='w-full h-32' />
-  }
+  const { data: settings } = useQuery(fetchSettingsOptions)
 
   const form = useForm<UserSettingsSchema>({
     resolver: zodResolver(userSettingsSchema),
@@ -57,12 +53,18 @@ export function SettingsForm() {
   })
 
   const queryClient = useQueryClient()
+  const router = useRouter()
 
   const { mutate, isPending: isMutationPending } = useMutation({
     mutationFn: upsertSettings,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['settings'] })
-      toast.success('Settings were created / updated successfully.')
+      toast.success('Settings have been updated!', {
+        action: {
+          label: 'Go back',
+          onClick: () => router.navigate({ to: '/' }),
+        },
+      })
     },
     onError: (err) => {
       console.error(err)

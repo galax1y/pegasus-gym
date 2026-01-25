@@ -9,6 +9,10 @@ export const fetchSettings = async (): Promise<Settings> => {
     'SELECT * FROM user_settings LIMIT 1;',
   )
 
+  if (settings.length === 0) {
+    throw new Error('Settings were not defined.')
+  }
+
   return settings[0]
 }
 
