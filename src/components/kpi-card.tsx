@@ -118,7 +118,7 @@ export function KpiCard({
         'relative overflow-hidden rounded-xl shadow-sm',
         t.card,
         s.pad,
-        !compact && 'min-h-[92px]',
+        !compact && 'min-h-23',
         className,
       )}
     >

@@ -6,7 +6,7 @@ import { KpiCard } from '@/components/kpi-card'
 import { Button } from '@/components/ui/button'
 import { H2 } from '@/components/ui/typography'
 import { Skeleton } from '@/components/ui/skeleton'
-import { RegisterSessionModal } from '@/components/modals/register-session-modal'
+import { DailyCheckIn } from '@/components/daily-check-in'
 
 import { fetchSettingsOptions } from '@/data/queries/fetch-settings'
 
@@ -40,7 +40,9 @@ function App() {
               <Button size='sm'>New workout</Button>
             </Link>
 
-            <RegisterSessionModal />
+            <Link to='/new/session'>
+              <Button size='sm'>New session</Button>
+            </Link>
           </div>
         </div>
 
@@ -75,16 +77,8 @@ function App() {
         </div>
 
         <div className='mt-6'>
-          <H2 className='border-none'>Daily check-in</H2>
-          {/* <Card>
-            <CardContent className='flex justify-between gap-4'>
-              <div className='flex-1 bg-red-500'>vai</div>
-              <div className='flex-1 bg-blue-500'>la</div>
-              <div className='flex-1 bg-green-500'>meu</div>
-              <div className='flex-1 bg-amber-500'>mano</div>
-            </CardContent>
-          </Card> */}
-          {/* <DailyCheckInSteps checkin={null} settings={settings} /> */}
+          <H2 className='mb-2 border-none'>Daily check-in</H2>
+          <DailyCheckIn />
         </div>
       </div>
     </main>

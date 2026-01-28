@@ -3,7 +3,7 @@ type CheckIn = {
   date: Date
   weight: number
   meal_count: number
-  has_worked_out: boolean
+  session_id: number | null
 }
 
 export default CheckIn

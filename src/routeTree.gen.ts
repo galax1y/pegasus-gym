@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SettingsIndexRouteImport } from './routes/settings/index'
 import { Route as NewWorkoutRouteImport } from './routes/new/workout'
+import { Route as NewSessionRouteImport } from './routes/new/session'
 import { Route as NewExerciseRouteImport } from './routes/new/exercise'
 
 const IndexRoute = IndexRouteImport.update({
@@ -29,6 +30,11 @@ const NewWorkoutRoute = NewWorkoutRouteImport.update({
   path: '/new/workout',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NewSessionRoute = NewSessionRouteImport.update({
+  id: '/new/session',
+  path: '/new/session',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NewExerciseRoute = NewExerciseRouteImport.update({
   id: '/new/exercise',
   path: '/new/exercise',
@@ -38,12 +44,14 @@ const NewExerciseRoute = NewExerciseRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/new/exercise': typeof NewExerciseRoute
+  '/new/session': typeof NewSessionRoute
   '/new/workout': typeof NewWorkoutRoute
   '/settings/': typeof SettingsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/new/exercise': typeof NewExerciseRoute
+  '/new/session': typeof NewSessionRoute
   '/new/workout': typeof NewWorkoutRoute
   '/settings': typeof SettingsIndexRoute
 }
@@ -51,20 +59,33 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/new/exercise': typeof NewExerciseRoute
+  '/new/session': typeof NewSessionRoute
   '/new/workout': typeof NewWorkoutRoute
   '/settings/': typeof SettingsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/new/exercise' | '/new/workout' | '/settings/'
+  fullPaths:
+    | '/'
+    | '/new/exercise'
+    | '/new/session'
+    | '/new/workout'
+    | '/settings/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/new/exercise' | '/new/workout' | '/settings'
-  id: '__root__' | '/' | '/new/exercise' | '/new/workout' | '/settings/'
+  to: '/' | '/new/exercise' | '/new/session' | '/new/workout' | '/settings'
+  id:
+    | '__root__'
+    | '/'
+    | '/new/exercise'
+    | '/new/session'
+    | '/new/workout'
+    | '/settings/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   NewExerciseRoute: typeof NewExerciseRoute
+  NewSessionRoute: typeof NewSessionRoute
   NewWorkoutRoute: typeof NewWorkoutRoute
   SettingsIndexRoute: typeof SettingsIndexRoute
 }
@@ -92,6 +113,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NewWorkoutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/new/session': {
+      id: '/new/session'
+      path: '/new/session'
+      fullPath: '/new/session'
+      preLoaderRoute: typeof NewSessionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/new/exercise': {
       id: '/new/exercise'
       path: '/new/exercise'
@@ -105,6 +133,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   NewExerciseRoute: NewExerciseRoute,
+  NewSessionRoute: NewSessionRoute,
   NewWorkoutRoute: NewWorkoutRoute,
   SettingsIndexRoute: SettingsIndexRoute,
 }

@@ -1,6 +1,6 @@
 type WorkoutExercise = {
   workout_id: number
-  exercise_id: string
+  exercise_id: number
   position: number | null
 }
 

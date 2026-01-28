@@ -202,7 +202,7 @@ export function CreateWorkoutForm() {
                             orientation='horizontal'
                             data-invalid={fieldState.invalid}
                             className={cn(
-                              'rounded-sm odd:bg-input even:bg-card border-2 border-dashed p-2',
+                              'rounded-xl odd:bg-input even:bg-card border-2 border-muted-foreground/20 px-4',
                               selectedExercise &&
                                 'border-2 border-solid border-primary',
                             )}
@@ -226,11 +226,15 @@ export function CreateWorkoutForm() {
                               className='flex items-center space-x-2 py-4'
                               htmlFor={`create-workout-form-exercise-${exercise.id}`}
                             >
-                              <img src={exercise.image} />
+                              <img
+                                src={exercise.image}
+                                className='w-24 h-24 object-cover rounded-full outline-2 border-2'
+                              />
                               <div>
                                 <Large>{exercise.name}</Large>
                                 <Small>
-                                  Position: {selectedExercise?.position}
+                                  {selectedExercise &&
+                                    `Position ${selectedExercise.position + 1}`}
                                 </Small>
                               </div>
                               {selectedExercise && (

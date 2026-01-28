@@ -24,8 +24,6 @@ export const upsertSettings = async ({
     return
   }
 
-  console.log('Update', id, goal_weight, goal_daily_meals, goal_weekly_workouts)
-
   const { rowsAffected } = await db.execute(
     `
       UPDATE user_settings

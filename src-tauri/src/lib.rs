@@ -78,7 +78,7 @@ pub fn run() {
         },
         Migration {
             version: 3,
-            description: "create settings table",
+            description: "create settings and check_ins tables",
             sql: "
                 CREATE TABLE IF NOT EXISTS user_settings
                 (
@@ -86,7 +86,17 @@ pub fn run() {
                     goal_weight INT NOT NULL,
                     goal_daily_meals INT NOT NULL,
                     goal_weekly_workouts INT NOT NULL
-                )
+                );
+                CREATE TABLE IF NOT EXISTS check_ins
+                (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    date TEXT NOT NULL,
+                    weight INT NOT NULL,
+                    meal_count INT NOT NULL,
+                    session_id INT,
+
+                    FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE
+                );
             ",
             kind: MigrationKind::Up
         }
