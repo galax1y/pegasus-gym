@@ -125,7 +125,6 @@ export function RegisterSessionForm() {
   })
 
   function onSubmit(data: RegisterWorkoutSessionSchema) {
-    console.log('Onsubmit')
     mutate({
       workout_id: data.workout_id,
       performed_at: data.performed_at,
@@ -152,6 +151,10 @@ export function RegisterSessionForm() {
       } else {
         next.delete(exerciseId)
       }
+
+      const result = Array.from(next).map((exercise_id) => ({ exercise_id }))
+
+      form.setValue('session_exercises', result)
       return next
     })
   }
@@ -378,13 +381,20 @@ export function RegisterSessionForm() {
                       )
                     })}
                 </div>
+                <CardFooter>
+                  {form.getFieldState('session_exercises').invalid && (
+                    <FieldError
+                      errors={[form.getFieldState('session_exercises').error]}
+                    />
+                  )}
+                </CardFooter>
               </CardContent>
             </Card>
           )}
         </FieldGroup>
       </form>
 
-      <Field className='flex justify-end mt-6 px-6' orientation='horizontal'>
+      <Field className='flex justify-end px-6' orientation='horizontal'>
         <Button
           type='submit'
           form='register-session-form'

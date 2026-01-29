@@ -24,7 +24,7 @@ export const registerWorkoutSession = async ({
 
   const relationships = session_exercises
     .map((e) => {
-      return `(${sessionId}, ${e.exercise_id}, ${e.position}, ${e.weight}, ${e.sets}, ${e.reps}, ${e.duration_minutes})`
+      return `(${sessionId}, ${e.exercise_id}, ${e.position ?? 'NULL'}, ${e.weight ?? 'NULL'}, ${e.sets ?? 'NULL'}, ${e.reps ?? 'NULL'}, ${e.duration_minutes ?? 'NULL'})`
     })
     .join(',\n')
 
