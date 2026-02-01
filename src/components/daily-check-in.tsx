@@ -2,28 +2,26 @@
 
 import z from 'zod'
 import { toast } from 'sonner'
-import { PlusIcon } from '@radix-ui/react-icons'
+import { format, isToday } from 'date-fns'
 import { Check, Scale, Utensils, Dumbbell } from 'lucide-react'
+import { ArrowRightIcon, PlusIcon, TimerIcon } from '@radix-ui/react-icons'
 import { useMutation, useQueries, useQueryClient } from '@tanstack/react-query'
 
 import * as React from 'react'
 
 import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
-import {
-  Select,
-  SelectItem,
-  SelectValue,
-  SelectTrigger,
-  SelectContent,
-} from '@/components/ui/select'
+import { Lead, List } from '@/components/ui/typography'
+import { RegisterSessionForm } from '@/components/forms/register-session-form'
 
 import { cn } from '@/lib/utils'
 
 import { upsertCheckIn } from '@/data/mutations/check-in'
 import { fetchSessionsOptions } from '@/data/queries/fetch-sessions'
-import { fetchWorkoutsOptions } from '@/data/queries/fetch-workouts'
 import { fetchCheckInsOptions } from '@/data/queries/fetch-check-ins'
+import { fetchExercisesOptions } from '@/data/queries/fetch-exercises'
+import { fetchWorkoutsWithExercisesOptions } from '@/data/queries/fetch-workouts-with-exercises'
 
 interface CheckInData {
   weight: number | null
@@ -55,14 +53,19 @@ const checkInSchema = z.object({
 export type CheckInSchema = z.infer<typeof checkInSchema>
 
 export function DailyCheckIn() {
-  const [{ data: checkIn }, { data: sessions }, { data: workouts }] =
-    useQueries({
-      queries: [
-        fetchCheckInsOptions({ date: new Date() }),
-        fetchSessionsOptions,
-        fetchWorkoutsOptions,
-      ],
-    })
+  const [
+    { data: checkIn },
+    { data: sessions },
+    { data: workouts },
+    { data: exercises },
+  ] = useQueries({
+    queries: [
+      fetchCheckInsOptions({ date: new Date() }),
+      fetchSessionsOptions,
+      fetchWorkoutsWithExercisesOptions,
+      fetchExercisesOptions,
+    ],
+  })
 
   const [currentStep, setCurrentStep] = React.useState<Step>('idle')
   const [data, setData] = React.useState<CheckInData>({
@@ -72,11 +75,15 @@ export function DailyCheckIn() {
   })
   const [inputValue, setInputValue] = React.useState('')
 
-  const today = new Date().toLocaleDateString('en-US', {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-  })
+  const today = new Date()
+  const sessionToday = sessions?.find((s) => isToday(s.performed_at))
+
+  const workoutForTodaySession = workouts?.find(
+    (w) => w.id === sessionToday?.workout_id,
+  )
+  const exercisesForTodaySession = exercises?.filter((e) =>
+    workoutForTodaySession?.exercise_ids.includes(e.id),
+  )
 
   const handleStart = () => {
     setCurrentStep('weight')
@@ -118,8 +125,9 @@ export function DailyCheckIn() {
   const { mutate, isPending: isMutationPending } = useMutation({
     mutationFn: upsertCheckIn,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['check-ins'] })
-      toast.success('Exercise created successfully.')
+      queryClient.invalidateQueries()
+      toast.success('Check in created successfully.')
+      setCurrentStep('idle')
     },
     onError: (err) => {
       toast.error(JSON.stringify(err))
@@ -160,18 +168,23 @@ export function DailyCheckIn() {
   }
 
   return (
-    <div className='w-full rounded-lg border bg-card md:max-w-1/2'>
-      {/* Header Row */}
+    <div className='w-full rounded-lg border bg-card'>
       <div className='flex items-center justify-between border-b px-4 py-3'>
         <div className='flex items-center gap-3'>
           <div className='flex size-8 items-center justify-center rounded-full bg-primary/10'>
-            <Check className='size-4 text-primary' />
+            {checkIn ? (
+              <Check className='size-4 text-primary' />
+            ) : (
+              <TimerIcon className='size-4 text-primary' />
+            )}
           </div>
           <div>
             <h3 className='text-sm font-medium text-foreground'>
-              Daily Check-in
+              {checkIn ? 'You have checked in today!' : 'Check-in'}
             </h3>
-            <p className='text-xs text-muted-foreground'>{today}</p>
+            <p className='text-xs text-muted-foreground'>
+              {format(today, 'PPP')}
+            </p>
           </div>
         </div>
 
@@ -189,13 +202,15 @@ export function DailyCheckIn() {
 
           {currentStep === 'idle' && (
             <Button
-              disabled={isMutationPending}
+              disabled={isMutationPending || !!checkIn}
               onClick={handleStart}
               size='sm'
               className='gap-1.5'
             >
-              <PlusIcon />
-              New Check-in
+              <>
+                <PlusIcon />
+                New Check-in
+              </>
             </Button>
           )}
 
@@ -272,122 +287,178 @@ export function DailyCheckIn() {
           {currentStep === 'weight' && (
             <>
               <div className='flex-1'>
-                <label className='mb-1.5 block text-xs font-medium text-muted-foreground'>
-                  Weight (kg)
-                </label>
-                <Input
-                  type='number'
-                  placeholder='Enter your weight'
-                  value={inputValue}
-                  onChange={(e) => setInputValue(e.target.value)}
-                  onKeyDown={handleKeyDown}
-                  autoFocus
-                  step='0.1'
-                  min='0'
-                />
+                <Label className='mb-1.5 block text-xs font-medium text-muted-foreground'>
+                  Weight (kg){' '}
+                </Label>
+                <div className='flex items-center gap-4 my-3'>
+                  <Input
+                    type='number'
+                    placeholder='Enter your weight'
+                    value={inputValue}
+                    onChange={(e) => setInputValue(e.target.value)}
+                    onKeyDown={handleKeyDown}
+                    autoFocus
+                    step='0.1'
+                    min='0'
+                  />
+
+                  <Button
+                    onClick={handleNext}
+                    size='sm'
+                    disabled={!inputValue || parseFloat(inputValue) <= 0}
+                  >
+                    Next
+                  </Button>
+                </div>
+
+                {checkIn && (
+                  <Label className='mt-2 block text-xs font-medium text-muted-foreground'>
+                    Currently registered check-in weight is:{' '}
+                    <b>{checkIn.weight} kg</b>
+                  </Label>
+                )}
               </div>
-              <Button
-                onClick={handleNext}
-                size='sm'
-                className='mt-5'
-                disabled={!inputValue || parseFloat(inputValue) <= 0}
-              >
-                Next
-              </Button>
             </>
           )}
-
           {currentStep === 'meals' && (
             <>
               <div className='flex-1'>
                 <label className='mb-1.5 block text-xs font-medium text-muted-foreground'>
                   Meal Count
                 </label>
-                <Input
-                  type='number'
-                  placeholder='How many meals today?'
-                  value={inputValue}
-                  onChange={(e) => setInputValue(e.target.value)}
-                  onKeyDown={handleKeyDown}
-                  autoFocus
-                  min='1'
-                  max='10'
-                />
+
+                <div className='flex items-center gap-4 my-3'>
+                  <Input
+                    type='number'
+                    placeholder='How many meals today?'
+                    value={inputValue}
+                    onChange={(e) => setInputValue(e.target.value)}
+                    onKeyDown={handleKeyDown}
+                    autoFocus
+                    min='1'
+                    max='10'
+                    className=''
+                  />
+
+                  <Button
+                    onClick={handleNext}
+                    size='sm'
+                    disabled={!inputValue || parseInt(inputValue) <= 0}
+                  >
+                    Next
+                  </Button>
+                </div>
+                {checkIn && (
+                  <Label className='mt-2 block text-xs font-medium text-muted-foreground'>
+                    Currently registered meal count is:{' '}
+                    <b>{checkIn.meal_count} meals</b>
+                  </Label>
+                )}
               </div>
-              <Button
-                onClick={handleNext}
-                size='sm'
-                className='mt-5'
-                disabled={!inputValue || parseInt(inputValue) <= 0}
-              >
-                Next
-              </Button>
             </>
           )}
 
           {currentStep === 'session' && (
             <div className='flex-1'>
-              <label className='mb-1.5 block text-xs font-medium text-muted-foreground'>
+              <Label className='mb-1.5 block text-xs font-medium text-muted-foreground'>
                 Session
-              </label>
-              <Select onValueChange={handleSessionSelect}>
+              </Label>
+              {sessionToday ? (
+                <>
+                  <Lead>{workoutForTodaySession?.title}</Lead>
+
+                  <List className='mt-0'>
+                    {exercisesForTodaySession?.map((e) => (
+                      <li className='text-sm'>{e.name}</li>
+                    ))}
+                  </List>
+
+                  <Button
+                    size='sm'
+                    onClick={() =>
+                      handleSessionSelect(sessionToday.id.toString())
+                    }
+                  >
+                    Confirm <ArrowRightIcon />
+                  </Button>
+                </>
+              ) : (
+                <RegisterSessionForm />
+              )}
+
+              {/* <Select onValueChange={handleSessionSelect}>
                 <SelectTrigger className='w-full'>
-                  <SelectValue placeholder='Select a session' />
+                  <SelectValue placeholder='Select todaya session' />
                 </SelectTrigger>
                 <SelectContent position='popper'>
                   <SelectItem value='no-workout'>No workout</SelectItem>
                   {sessions &&
-                    sessions.map((session) => (
-                      <SelectItem
-                        key={session.id}
-                        value={session.id.toString()}
-                      >
-                        {session.id}
-                      </SelectItem>
-                    ))}
+                    sessions
+                      .filter(
+                        (s) =>
+                          s.performed_at.getDate === new Date(today).getDate,
+                      )
+                      .map((session) => {
+                        const workout = workouts?.find(
+                          (w) => w.id === session.workout_id,
+                        )
+
+                        return (
+                          <SelectItem
+                            key={session.id}
+                            value={session.id.toString()}
+                          >
+                            {workout?.title ?? 'Not found.'}{' '}
+                            {format(session.performed_at, 'PPP')}
+                          </SelectItem>
+                        )
+                      })}
                 </SelectContent>
-              </Select>
+              </Select> */}
             </div>
           )}
         </div>
       )}
 
       {/* Completed Summary */}
-      {currentStep === 'complete' && (
-        <div className='px-4 py-4'>
-          <div className='grid grid-cols-3 gap-4'>
-            <div className='rounded-md bg-muted/50 p-3 text-center'>
-              <Scale className='mx-auto mb-1 size-4 text-muted-foreground' />
-              <p className='text-lg font-semibold text-foreground'>
-                {data.weight} kg
-              </p>
-              <p className='text-xs text-muted-foreground'>Weight</p>
-            </div>
-            <div className='rounded-md bg-muted/50 p-3 text-center'>
-              <Utensils className='mx-auto mb-1 size-4 text-muted-foreground' />
-              <p className='text-lg font-semibold text-foreground'>
-                {data.meal_count}
-              </p>
-              <p className='text-xs text-muted-foreground'>Meals</p>
-            </div>
-            <div className='rounded-md bg-muted/50 p-3 text-center'>
-              <Dumbbell className='mx-auto mb-1 size-4 text-muted-foreground' />
-              <p className='text-lg font-semibold text-foreground'>
-                {sessions && workouts && data.session_id
-                  ? workouts.find(
-                      (workout) =>
-                        workout.id ===
-                        sessions.find(
-                          (session) => session.id === data.session_id,
-                        )?.workout_id,
-                    )?.title
-                  : 'No workout'}
-              </p>
-              <p className='text-xs text-muted-foreground'>Workout</p>
+      {currentStep === 'complete' ||
+        (checkIn && (
+          <div className='px-4 py-4'>
+            <div className='grid grid-cols-3 gap-4'>
+              <div className='rounded-md bg-muted/50 p-3 text-center'>
+                <Scale className='mx-auto mb-1 size-4 text-muted-foreground' />
+                <p className='text-lg font-semibold text-foreground'>
+                  {checkIn.weight} kg
+                </p>
+                <p className='text-xs text-muted-foreground'>Weight</p>
+              </div>
+              <div className='rounded-md bg-muted/50 p-3 text-center'>
+                <Utensils className='mx-auto mb-1 size-4 text-muted-foreground' />
+                <p className='text-lg font-semibold text-foreground'>
+                  {checkIn.meal_count}
+                </p>
+                <p className='text-xs text-muted-foreground'>Meals</p>
+              </div>
+              <div className='rounded-md bg-muted/50 p-3 text-center'>
+                <Dumbbell className='mx-auto mb-1 size-4 text-muted-foreground' />
+                <p className='text-lg font-semibold text-foreground'>
+                  {sessions && workouts && checkIn.session_id
+                    ? workouts.find(
+                        (workout) =>
+                          workout.id ===
+                          sessions.find(
+                            (session) => session.id === checkIn.session_id,
+                          )?.workout_id,
+                      )?.title
+                    : 'No workout'}
+                </p>
+                <p className='text-xs text-muted-foreground'>
+                  {exercisesForTodaySession?.length} Exercises
+                </p>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        ))}
     </div>
   )
 }

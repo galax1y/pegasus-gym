@@ -182,7 +182,7 @@ export function RegisterSessionForm() {
                         Select your workout
                       </CardTitle>
                       <CardDescription>
-                        Choose from your saved workout routines
+                        Choose one of your workout routines
                       </CardDescription>
                     </div>
                   </div>
