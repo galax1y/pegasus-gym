@@ -12,7 +12,7 @@ import * as React from 'react'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
-import { Lead, List } from '@/components/ui/typography'
+import { H3, Lead, List, Small } from '@/components/ui/typography'
 import { RegisterSessionForm } from '@/components/forms/register-session-form'
 
 import { cn } from '@/lib/utils'
@@ -179,12 +179,18 @@ export function DailyCheckIn() {
             )}
           </div>
           <div>
-            <h3 className='text-sm font-medium text-foreground'>
+            <H3 className='text-sm font-medium text-foreground'>
               {checkIn ? 'You have checked in today!' : 'Check-in'}
-            </h3>
-            <p className='text-xs text-muted-foreground'>
+            </H3>
+            <p className='mt-1 text-xs text-muted-foreground'>
               {format(today, 'PPP')}
             </p>
+
+            <Small className='text-muted-foreground'>
+              {sessionToday
+                ? `${workoutForTodaySession?.title}, ${checkIn?.meal_count} meals`
+                : 'No workout'}
+            </Small>
           </div>
         </div>
 
@@ -360,9 +366,21 @@ export function DailyCheckIn() {
 
           {currentStep === 'session' && (
             <div className='flex-1'>
-              <Label className='mb-1.5 block text-xs font-medium text-muted-foreground'>
-                Session
-              </Label>
+              <div className='mb-2 flex items-center justify-between'>
+                <Label className='block text-xs font-medium text-muted-foreground'>
+                  Register your workout session
+                </Label>
+                {!sessionToday && (
+                  <Button
+                    className=''
+                    size='sm'
+                    onClick={() => setCurrentStep('complete')}
+                  >
+                    No workout today
+                    <ArrowRightIcon />
+                  </Button>
+                )}
+              </div>
               {sessionToday ? (
                 <>
                   <Lead>{workoutForTodaySession?.title}</Lead>
@@ -421,44 +439,43 @@ export function DailyCheckIn() {
       )}
 
       {/* Completed Summary */}
-      {currentStep === 'complete' ||
-        (checkIn && (
-          <div className='px-4 py-4'>
-            <div className='grid grid-cols-3 gap-4'>
-              <div className='rounded-md bg-muted/50 p-3 text-center'>
-                <Scale className='mx-auto mb-1 size-4 text-muted-foreground' />
-                <p className='text-lg font-semibold text-foreground'>
-                  {checkIn.weight} kg
-                </p>
-                <p className='text-xs text-muted-foreground'>Weight</p>
-              </div>
-              <div className='rounded-md bg-muted/50 p-3 text-center'>
-                <Utensils className='mx-auto mb-1 size-4 text-muted-foreground' />
-                <p className='text-lg font-semibold text-foreground'>
-                  {checkIn.meal_count}
-                </p>
-                <p className='text-xs text-muted-foreground'>Meals</p>
-              </div>
-              <div className='rounded-md bg-muted/50 p-3 text-center'>
-                <Dumbbell className='mx-auto mb-1 size-4 text-muted-foreground' />
-                <p className='text-lg font-semibold text-foreground'>
-                  {sessions && workouts && checkIn.session_id
-                    ? workouts.find(
-                        (workout) =>
-                          workout.id ===
-                          sessions.find(
-                            (session) => session.id === checkIn.session_id,
-                          )?.workout_id,
-                      )?.title
-                    : 'No workout'}
-                </p>
-                <p className='text-xs text-muted-foreground'>
-                  {exercisesForTodaySession?.length} Exercises
-                </p>
-              </div>
+      {currentStep === 'complete' && (
+        <div className='px-4 py-4'>
+          <div className='grid grid-cols-3 gap-4'>
+            <div className='rounded-md bg-muted/50 p-3 text-center'>
+              <Scale className='mx-auto mb-1 size-4 text-muted-foreground' />
+              <p className='text-lg font-semibold text-foreground'>
+                {checkIn?.weight ?? data.weight} kg
+              </p>
+              <p className='text-xs text-muted-foreground'>Weight</p>
+            </div>
+            <div className='rounded-md bg-muted/50 p-3 text-center'>
+              <Utensils className='mx-auto mb-1 size-4 text-muted-foreground' />
+              <p className='text-lg font-semibold text-foreground'>
+                {data.meal_count}
+              </p>
+              <p className='text-xs text-muted-foreground'>Meals</p>
+            </div>
+            <div className='rounded-md bg-muted/50 p-3 text-center'>
+              <Dumbbell className='mx-auto mb-1 size-4 text-muted-foreground' />
+              <p className='text-lg font-semibold text-foreground'>
+                {data.session_id
+                  ? workouts?.find(
+                      (workout) =>
+                        workout.id ===
+                        sessions?.find(
+                          (session) => session.id === data?.session_id,
+                        )?.workout_id,
+                    )?.title
+                  : 'No workout'}
+              </p>
+              <p className='text-xs text-muted-foreground'>
+                {exercisesForTodaySession?.length} Exercises
+              </p>
             </div>
           </div>
-        ))}
+        </div>
+      )}
     </div>
   )
 }

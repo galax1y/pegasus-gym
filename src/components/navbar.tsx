@@ -1,3 +1,4 @@
+import { RefreshCwIcon } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import {
@@ -10,8 +11,15 @@ import {
 import { Button } from '@/components/ui/button'
 import { ModeToggle } from '@/components/ui/mode-toggle'
 
+import { queryClient } from '@/lib/query-client'
+
 export function Navbar() {
   const appWindow = getCurrentWindow()
+
+  const handleFullRefresh = () => {
+    queryClient.invalidateQueries()
+    window.location.reload()
+  }
 
   return (
     <nav className='relative w-full border-b shadow-sm backdrop-blur'>
@@ -28,6 +36,10 @@ export function Navbar() {
 
         <div className='text-foreground flex items-center'>
           <div className='flex items-center gap-1 mr-4'>
+            <Button variant='ghost' size='icon-sm' onClick={handleFullRefresh}>
+              <RefreshCwIcon />
+            </Button>
+
             <Link to='/settings'>
               <Button variant='ghost' size='icon-sm'>
                 <GearIcon />

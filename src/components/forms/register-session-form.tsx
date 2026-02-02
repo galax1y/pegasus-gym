@@ -164,7 +164,7 @@ export function RegisterSessionForm() {
   }
 
   return (
-    <Card>
+    <Card className='border-none shadow-none'>
       <form id='register-session-form' onSubmit={form.handleSubmit(onSubmit)}>
         <FieldGroup className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 p-4'>
           <Controller
@@ -358,7 +358,7 @@ export function RegisterSessionForm() {
                                 checked === true,
                               )
                             }}
-                            className='h-5 w-5 bg-red-500'
+                            className='h-5 w-5'
                           />
                           <div className='flex-1 min-w-0'>
                             <Label
@@ -408,7 +408,7 @@ export function RegisterSessionForm() {
             isSuccess
           }
         >
-          Submit
+          Submit session
         </Button>
       </Field>
     </Card>

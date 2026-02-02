@@ -37,8 +37,6 @@ const fetchWorkoutsWithExercises = async (): Promise<WorkoutWithExercise[]> => {
     exercise_ids: r.exercise_ids.split(',').map(Number),
   }))
 
-  console.log('workouts with exercises:', result)
-
   return result
 }
 
