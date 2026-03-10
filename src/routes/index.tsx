@@ -106,8 +106,6 @@ function App() {
             <Skeleton className='w-24 h-8' />
           )}
         </div>
-
-        <pre>{JSON.stringify(temporalKpis, null, 2)}</pre>
       </div>
     </main>
   )

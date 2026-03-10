@@ -314,6 +314,12 @@ export const CompleteCheckInForm = () => {
 
   const currentStepIdx = stepIndex(step)
 
+  const handleKeyDown = (e: any) => {
+    if (e.key === 'Enter') {
+      e.preventDefault()
+    }
+  }
+
   return (
     <div className='w-full max-w-2xl mx-auto px-4 py-6 space-y-6'>
       {/* ── Already checked in banner ── */}
@@ -403,7 +409,11 @@ export const CompleteCheckInForm = () => {
       </div>
 
       {/* ── Form ── */}
-      <form id='complete-check-in' onSubmit={form.handleSubmit(onSubmit)}>
+      <form
+        id='complete-check-in'
+        onSubmit={form.handleSubmit(onSubmit)}
+        onKeyDown={handleKeyDown}
+      >
         <FieldGroup>
           {/* ── STEP 1: DATE ─────────────────────────────────────────── */}
           {step === 'date' && (

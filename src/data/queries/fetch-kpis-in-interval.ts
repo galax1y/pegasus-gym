@@ -14,21 +14,25 @@ const fetchKpisInInterval = async (): Promise<CheckIn[]> => {
   const checkinsInInterval: CheckIn[] =
     (await db.select(
       `
-        SELECT *
+        SELECT
+          c.id,
+          c.date,
+          c.weight,
+          c.meal_count,
+          c.session_id
         FROM check_ins c
-        LEFT JOIN sessions s
-          ON s.id = c.session_id
-        WHERE 
-          s.id IS NOT NULL
-          AND s.performed_at >= $1
-          AND s.performed_at <= $2
+        WHERE
+          c.date >= $1
+          AND c.date <= $2
+        ORDER BY c.date ASC
       `,
-      [startDate, endDate],
+      [
+        startDate.toISOString().split('T')[0],
+        endDate.toISOString().split('T')[0],
+      ],
     )) ?? []
 
-  return {
-    ...checkinsInInterval,
-  }
+  return checkinsInInterval
 }
 
 export const fetchKpisInIntervalOptions = queryOptions({

@@ -1,8 +1,8 @@
 'use client'
 
+import { useQuery } from '@tanstack/react-query'
 import {
   Area,
-  AreaChart,
   Bar,
   CartesianGrid,
   ComposedChart,
@@ -29,151 +29,110 @@ import {
 } from '@/components/ui/select'
 import {
   ChartContainer,
-  ChartLegend,
-  ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
   type ChartConfig,
 } from '@/components/ui/chart'
 
 import CheckIn from '@/models/checkin'
-
-export const description = 'An interactive area chart'
-
-const chartData = [
-  { date: '2024-04-01', desktop: 222, meal_count: 4 },
-  { date: '2024-04-02', desktop: 97, meal_count: 4 },
-  { date: '2024-04-03', desktop: 167, meal_count: 4 },
-  { date: '2024-04-04', desktop: 242, meal_count: 4 },
-  { date: '2024-04-05', desktop: 373, meal_count: 4 },
-  { date: '2024-04-06', desktop: 301, meal_count: 4 },
-  { date: '2024-04-07', desktop: 245, meal_count: 4 },
-  { date: '2024-04-08', desktop: 409, meal_count: 4 },
-  { date: '2024-04-09', desktop: 59, meal_count: 4 },
-  { date: '2024-04-10', desktop: 261, meal_count: 4 },
-  { date: '2024-04-11', desktop: 327, meal_count: 4 },
-  { date: '2024-04-12', desktop: 292, meal_count: 4 },
-  { date: '2024-04-13', desktop: 342, meal_count: 4 },
-  { date: '2024-04-14', desktop: 137, meal_count: 4 },
-  { date: '2024-04-15', desktop: 120, meal_count: 4 },
-  { date: '2024-04-16', desktop: 138, meal_count: 4 },
-  { date: '2024-04-17', desktop: 446, meal_count: 4 },
-  { date: '2024-04-18', desktop: 364, meal_count: 4 },
-  { date: '2024-04-19', desktop: 243, meal_count: 4 },
-  { date: '2024-04-20', desktop: 89, meal_count: 4 },
-  { date: '2024-04-21', desktop: 137, meal_count: 4 },
-  { date: '2024-04-22', desktop: 224, meal_count: 4 },
-  { date: '2024-04-23', desktop: 138, meal_count: 4 },
-  { date: '2024-04-24', desktop: 387, meal_count: 4 },
-  { date: '2024-04-25', desktop: 215, meal_count: 4 },
-  { date: '2024-04-26', desktop: 75, meal_count: 4 },
-  { date: '2024-04-27', desktop: 383, meal_count: 4 },
-  { date: '2024-04-28', desktop: 122, meal_count: 4 },
-  { date: '2024-04-29', desktop: 315, meal_count: 4 },
-  { date: '2024-04-30', desktop: 454, meal_count: 4 },
-  { date: '2024-05-01', desktop: 165, meal_count: 4 },
-  { date: '2024-05-02', desktop: 293, meal_count: 4 },
-  { date: '2024-05-03', desktop: 247, meal_count: 4 },
-  { date: '2024-05-04', desktop: 385, meal_count: 4 },
-  { date: '2024-05-05', desktop: 481, meal_count: 4 },
-  { date: '2024-05-06', desktop: 498, meal_count: 4 },
-  { date: '2024-05-07', desktop: 388, meal_count: 4 },
-  { date: '2024-05-08', desktop: 149, meal_count: 4 },
-  { date: '2024-05-09', desktop: 227, meal_count: 4 },
-  { date: '2024-05-10', desktop: 293, meal_count: 4 },
-  { date: '2024-05-11', desktop: 335, meal_count: 4 },
-  { date: '2024-05-12', desktop: 197, meal_count: 4 },
-  { date: '2024-05-13', desktop: 197, meal_count: 4 },
-  { date: '2024-05-14', desktop: 448, meal_count: 4 },
-  { date: '2024-05-15', desktop: 473, meal_count: 4 },
-  { date: '2024-05-16', desktop: 338, meal_count: 4 },
-  { date: '2024-05-17', desktop: 499, meal_count: 4 },
-  { date: '2024-05-18', desktop: 315, meal_count: 4 },
-  { date: '2024-05-19', desktop: 235, meal_count: 4 },
-  { date: '2024-05-20', desktop: 177, meal_count: 4 },
-  { date: '2024-05-21', desktop: 82, meal_count: 4 },
-  { date: '2024-05-22', desktop: 81, meal_count: 4 },
-  { date: '2024-05-23', desktop: 252, meal_count: 4 },
-  { date: '2024-05-24', desktop: 294, meal_count: 4 },
-  { date: '2024-05-25', desktop: 201, meal_count: 4 },
-  { date: '2024-05-26', desktop: 213, meal_count: 4 },
-  { date: '2024-05-27', desktop: 420, meal_count: 4 },
-  { date: '2024-05-28', desktop: 233, meal_count: 4 },
-  { date: '2024-05-29', desktop: 78, meal_count: 4 },
-  { date: '2024-05-30', desktop: 340, meal_count: 4 },
-  { date: '2024-05-31', desktop: 178, meal_count: 4 },
-  { date: '2024-06-01', desktop: 178, meal_count: 4 },
-  { date: '2024-06-02', desktop: 470, meal_count: 4 },
-  { date: '2024-06-03', desktop: 103, meal_count: 4 },
-  { date: '2024-06-04', desktop: 439, meal_count: 4 },
-  { date: '2024-06-05', desktop: 88, meal_count: 4 },
-  { date: '2024-06-06', desktop: 294, meal_count: 4 },
-  { date: '2024-06-07', desktop: 323, meal_count: 4 },
-  { date: '2024-06-08', desktop: 385, meal_count: 4 },
-  { date: '2024-06-09', desktop: 438, meal_count: 4 },
-  { date: '2024-06-10', desktop: 155, meal_count: 4 },
-  { date: '2024-06-11', desktop: 92, meal_count: 4 },
-  { date: '2024-06-12', desktop: 492, meal_count: 4 },
-  { date: '2024-06-13', desktop: 81, meal_count: 4 },
-  { date: '2024-06-14', desktop: 426, meal_count: 4 },
-  { date: '2024-06-15', desktop: 307, meal_count: 4 },
-  { date: '2024-06-16', desktop: 371, meal_count: 4 },
-  { date: '2024-06-17', desktop: 475, meal_count: 4 },
-  { date: '2024-06-18', desktop: 107, meal_count: 4 },
-  { date: '2024-06-19', desktop: 341, meal_count: 4 },
-  { date: '2024-06-20', desktop: 408, meal_count: 4 },
-  { date: '2024-06-21', desktop: 169, meal_count: 4 },
-  { date: '2024-06-22', desktop: 317, meal_count: 4 },
-  { date: '2024-06-23', desktop: 480, meal_count: 4 },
-  { date: '2024-06-24', desktop: 132, meal_count: 4 },
-  { date: '2024-06-25', desktop: 141, meal_count: 4 },
-  { date: '2024-06-26', desktop: 434, meal_count: 4 },
-  { date: '2024-06-27', desktop: 448, meal_count: 4 },
-  { date: '2024-06-28', desktop: 149, meal_count: 4 },
-  { date: '2024-06-29', desktop: 103, meal_count: 4 },
-  { date: '2024-06-30', desktop: 446, meal_count: 4 },
-]
+import { fetchSettingsOptions } from '@/data/queries/fetch-settings'
 
 const chartConfig = {
-  visitors: {
-    label: 'Visitors',
-  },
-  desktop: {
-    label: 'Desktop',
+  weight: {
+    label: 'Weight (kg)',
     color: 'var(--chart-1)',
+  },
+  meal_count: {
+    label: 'Meals',
+    color: '#60a5fa',
   },
 } satisfies ChartConfig
 
-interface TemporalChartProps {
+interface ChartAreaInteractiveProps {
   kpis: CheckIn[]
 }
 
-export function ChartAreaInteractive({ kpis }: TemporalChartProps) {
-  const [timeRange, setTimeRange] = React.useState('90d')
+export function ChartAreaInteractive({ kpis }: ChartAreaInteractiveProps) {
+  const [timeRange, setTimeRange] = React.useState('30d')
 
-  console.log('Temporal Kpis', kpis)
+  const { data: settings } = useQuery(fetchSettingsOptions)
 
-  const filteredData = chartData.filter((item) => {
-    const date = new Date(item.date)
-    const referenceDate = new Date('2024-06-30')
-    let daysToSubtract = 90
-    if (timeRange === '30d') {
-      daysToSubtract = 30
-    } else if (timeRange === '7d') {
-      daysToSubtract = 7
+  const filteredData = React.useMemo(() => {
+    const now = new Date()
+    const daysToSubtract =
+      timeRange === '7d' ? 7 : timeRange === '30d' ? 30 : 90
+    const cutoff = new Date(now)
+    cutoff.setDate(cutoff.getDate() - daysToSubtract)
+
+    // Normalise item.date to a YYYY-MM-DD string regardless of whether
+    // CheckIn.date is typed as Date or string at runtime
+    const toDateStr = (d: Date | string) =>
+      d instanceof Date
+        ? d.toISOString().split('T')[0]
+        : String(d).split('T')[0]
+
+    // Index check-ins by date string for O(1) lookup
+    const byDate = new Map(
+      kpis
+        .filter((item) => new Date(item.date) >= cutoff)
+        .map((item) => [toDateStr(item.date), item]),
+    )
+
+    // Build a contiguous array of every day in the range
+    const days: {
+      date: string
+      weight: number | null
+      meal_count: number | null
+    }[] = []
+    const cursor = new Date(cutoff)
+    cursor.setDate(cursor.getDate() + 1) // start day after cutoff (inclusive)
+    while (cursor <= now) {
+      const dateStr = cursor.toISOString().split('T')[0]
+      const entry = byDate.get(dateStr)
+      days.push({
+        date: dateStr,
+        weight: entry?.weight ?? null,
+        meal_count: entry?.meal_count ?? null,
+      })
+      cursor.setDate(cursor.getDate() + 1)
     }
-    const startDate = new Date(referenceDate)
-    startDate.setDate(startDate.getDate() - daysToSubtract)
-    return date >= startDate
-  })
+
+    return days
+  }, [kpis, timeRange])
+
+  const { weightMin, weightMax, mealMax } = React.useMemo(() => {
+    const weightValues = filteredData
+      .map((d) => d.weight)
+      .filter((v): v is number => v !== null)
+    const allWeightPoints = settings?.goal_weight
+      ? [...weightValues, settings.goal_weight]
+      : weightValues
+    const weightMin = allWeightPoints.length
+      ? Math.floor(Math.min(...allWeightPoints) - 3)
+      : 40
+    const weightMax = allWeightPoints.length
+      ? Math.ceil(Math.max(...allWeightPoints) + 3)
+      : 120
+
+    const mealMax =
+      Math.max(
+        ...filteredData
+          .map((d) => d.meal_count)
+          .filter((v): v is number => v !== null),
+        settings?.goal_daily_meals ?? 0,
+        1,
+      ) + 1
+
+    return { weightMin, weightMax, mealMax }
+  }, [filteredData, settings?.goal_weight, settings?.goal_daily_meals])
 
   return (
     <Card className='pt-0'>
       <CardHeader className='flex items-center gap-2 space-y-0 border-b py-5 sm:flex-row'>
         <div className='grid flex-1 gap-1'>
-          <CardTitle>Area Chart - Interactive</CardTitle>
+          <CardTitle>Weight & Nutrition</CardTitle>
           <CardDescription>
-            Showing total visitors for the last 3 months
+            Body weight and daily meals over time
           </CardDescription>
         </div>
         <Select value={timeRange} onValueChange={setTimeRange}>
@@ -181,7 +140,7 @@ export function ChartAreaInteractive({ kpis }: TemporalChartProps) {
             className='hidden w-[160px] rounded-lg sm:ml-auto sm:flex'
             aria-label='Select a value'
           >
-            <SelectValue placeholder='Last 3 months' />
+            <SelectValue placeholder='Last 30 days' />
           </SelectTrigger>
           <SelectContent className='rounded-xl'>
             <SelectItem value='90d' className='rounded-lg'>
@@ -196,86 +155,180 @@ export function ChartAreaInteractive({ kpis }: TemporalChartProps) {
           </SelectContent>
         </Select>
       </CardHeader>
+
       <CardContent className='px-2 pt-4 sm:px-6 sm:pt-6'>
-        <ChartContainer
-          config={chartConfig}
-          className='aspect-auto h-[250px] w-full'
-        >
-          <ComposedChart data={filteredData}>
-            <defs>
-              <linearGradient id='fillDesktop' x1='0' y1='0' x2='0' y2='1'>
-                <stop
-                  offset='5%'
-                  stopColor='var(--color-desktop)'
-                  stopOpacity={0.8}
-                />
-                <stop
-                  offset='95%'
-                  stopColor='var(--color-desktop)'
-                  stopOpacity={0.1}
-                />
-              </linearGradient>
-            </defs>
-            <CartesianGrid vertical={true} />
-            <XAxis
-              dataKey='date'
-              tickLine={false}
-              axisLine={false}
-              tickMargin={8}
-              minTickGap={32}
-              tickFormatter={(value) => {
-                const date = new Date(value)
-                return date.toLocaleDateString('en-US', {
-                  month: 'short',
-                  day: 'numeric',
-                })
-              }}
-            />
-            <YAxis yAxisId='desktop' domain={[68, 'auto']} label={'Weight'} />
-            <YAxis
-              orientation='right'
-              yAxisId='meal_count'
-              label={'Meal count'}
-              domain={[68, 'auto']}
-            />
-            <ReferenceLine
-              yAxisId='desktop'
-              y={250}
-              stroke='red'
-              strokeDasharray={'4 4'}
-            />
+        {filteredData.length === 0 ? (
+          <div className='flex h-[250px] items-center justify-center text-sm text-muted-foreground'>
+            No check-ins in this period.
+          </div>
+        ) : (
+          <ChartContainer
+            config={chartConfig}
+            className='aspect-auto h-[250px] w-full'
+          >
+            <ComposedChart
+              data={filteredData}
+              margin={{ left: 8, right: 8, bottom: 20 }}
+            >
+              <defs>
+                <linearGradient id='fillWeight' x1='0' y1='0' x2='0' y2='1'>
+                  <stop
+                    offset='5%'
+                    stopColor='var(--color-weight)'
+                    stopOpacity={0.3}
+                  />
+                  <stop
+                    offset='95%'
+                    stopColor='var(--color-weight)'
+                    stopOpacity={0.0}
+                  />
+                </linearGradient>
+              </defs>
 
-            <ChartTooltip
-              cursor={false}
-              content={
-                <ChartTooltipContent
-                  labelFormatter={(value) => {
-                    return new Date(value).toLocaleDateString('en-US', {
-                      month: 'short',
-                      day: 'numeric',
-                    })
+              <CartesianGrid
+                vertical={true}
+                strokeDasharray='3 3'
+                strokeOpacity={0.4}
+              />
+
+              <XAxis
+                dataKey='date'
+                tickLine={true}
+                axisLine={false}
+                tickMargin={8}
+                minTickGap={32}
+                tickFormatter={(value) =>
+                  new Date(value).toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                  })
+                }
+                label={{
+                  value: 'Date',
+                  position: 'insideBottom',
+                  offset: -12,
+                  style: {
+                    fontSize: 11,
+                    fill: 'var(--muted-foreground)',
+                    fontWeight: 500,
+                  },
+                }}
+              />
+
+              {/* Left axis — weight */}
+              <YAxis
+                yAxisId='weight'
+                domain={[weightMin, weightMax]}
+                tickLine={false}
+                axisLine={false}
+                tickMargin={8}
+                tickFormatter={(v) => `${v}`}
+                width={52}
+                label={{
+                  value: 'kg',
+                  angle: -90,
+                  position: 'insideLeft',
+                  offset: 12,
+                  style: {
+                    fontSize: 11,
+                    fill: 'var(--color-weight)',
+                    fontWeight: 600,
+                  },
+                }}
+              />
+
+              {/* Right axis — meal count */}
+              <YAxis
+                yAxisId='meal_count'
+                orientation='right'
+                domain={[0, mealMax]}
+                tickLine={false}
+                axisLine={false}
+                tickMargin={8}
+                allowDecimals={false}
+                width={48}
+                label={{
+                  value: 'meals',
+                  angle: 90,
+                  position: 'insideRight',
+                  offset: 12,
+                  style: { fontSize: 11, fill: '#60a5fa', fontWeight: 600 },
+                }}
+              />
+
+              {/* Goal reference lines */}
+              {settings?.goal_weight && (
+                <ReferenceLine
+                  yAxisId='weight'
+                  y={settings.goal_weight}
+                  stroke='var(--color-weight)'
+                  strokeDasharray='4 4'
+                  strokeOpacity={1}
+                  label={{
+                    value: `Goal ${settings.goal_weight} kg`,
+                    position: 'insideTopLeft',
+                    fontSize: 11,
+                    fill: 'var(--color-weight)',
                   }}
-                  indicator='dot'
                 />
-              }
-            />
+              )}
+              {settings?.goal_daily_meals && (
+                <ReferenceLine
+                  yAxisId='meal_count'
+                  y={settings.goal_daily_meals}
+                  stroke='#60a5fa'
+                  strokeDasharray='4 4'
+                  strokeOpacity={1}
+                  label={{
+                    value: `Goal ${settings.goal_daily_meals} meals`,
+                    position: 'insideTopRight',
+                    fontSize: 11,
+                    fill: '#60a5fa',
+                  }}
+                />
+              )}
 
-            <Area
-              yAxisId='desktop'
-              dataKey='desktop'
-              type='natural'
-              fill='url(#fillDesktop)'
-              stroke='var(--color-desktop)'
-            />
-            <Bar
-              yAxisId='meal_count'
-              dataKey='meal_count'
-              barSize={20}
-              fill='#413ea0'
-            />
-            <ChartLegend content={<ChartLegendContent />} />
-          </ComposedChart>
-        </ChartContainer>
+              <ChartTooltip
+                cursor={false}
+                content={
+                  <ChartTooltipContent
+                    labelFormatter={(value) =>
+                      new Date(value).toLocaleDateString('en-US', {
+                        weekday: 'short',
+                        month: 'short',
+                        day: 'numeric',
+                      })
+                    }
+                    indicator='dot'
+                  />
+                }
+              />
+
+              {/* Weight area */}
+              <Area
+                yAxisId='weight'
+                dataKey='weight'
+                type='monotone'
+                connectNulls
+                fill='url(#fillWeight)'
+                stroke='var(--color-weight)'
+                strokeWidth={2}
+                dot={false}
+                activeDot={{ r: 4 }}
+              />
+
+              {/* Meal count bars */}
+              <Bar
+                yAxisId='meal_count'
+                dataKey='meal_count'
+                fill='#60a5fa'
+                fillOpacity={1}
+                radius={[3, 3, 0, 0]}
+                maxBarSize={24}
+              />
+            </ComposedChart>
+          </ChartContainer>
+        )}
       </CardContent>
     </Card>
   )
