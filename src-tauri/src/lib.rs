@@ -50,7 +50,7 @@ pub fn run() {
                 CREATE TABLE IF NOT EXISTS sessions 
                 (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    workout_id INT NOT NULL,
+                    workout_id INT,
                     performed_at TEXT NOT NULL,
                     notes TEXT,
 
@@ -99,7 +99,68 @@ pub fn run() {
                 );
             ",
             kind: MigrationKind::Up
-        }
+        },
+        Migration {
+            version: 4,
+            description: "seed workouts and exercises",
+            sql: "
+                INSERT INTO exercises (name, image, image_type) VALUES
+                    ('Bench Press',            '', 'image/png'),
+                    ('Incline Dumbbell Press', '', 'image/png'),
+                    ('Cable Fly',              '', 'image/png'),
+                    ('Overhead Press',         '', 'image/png'),
+                    ('Lateral Raise',          '', 'image/png'),
+                    ('Tricep Pushdown',        '', 'image/png'),
+                    ('Skull Crushers',         '', 'image/png'),
+                    ('Pull Up',                '', 'image/png'),
+                    ('Barbell Row',            '', 'image/png'),
+                    ('Cable Row',              '', 'image/png'),
+                    ('Face Pull',              '', 'image/png'),
+                    ('Bicep Curl',             '', 'image/png'),
+                    ('Hammer Curl',            '', 'image/png'),
+                    ('Squat',                  '', 'image/png'),
+                    ('Romanian Deadlift',      '', 'image/png'),
+                    ('Leg Press',              '', 'image/png'),
+                    ('Leg Curl',               '', 'image/png'),
+                    ('Leg Extension',          '', 'image/png'),
+                    ('Calf Raise',             '', 'image/png'),
+                    ('Plank',                  '', 'image/png');
+
+                INSERT INTO workouts (title, description) VALUES
+                    ('Push', 'Chest, shoulders and triceps'),
+                    ('Pull', 'Back and biceps'),
+                    ('Legs', 'Quads, hamstrings and calves');
+
+                -- Push (workout_id = 1)
+                INSERT INTO workout_exercises (workout_id, exercise_id, position) VALUES
+                    (1, 1,  1),
+                    (1, 2,  2),
+                    (1, 3,  3),
+                    (1, 4,  4),
+                    (1, 5,  5),
+                    (1, 6,  6),
+                    (1, 7,  7);
+
+                -- Pull (workout_id = 2)
+                INSERT INTO workout_exercises (workout_id, exercise_id, position) VALUES
+                    (2, 8,  1),
+                    (2, 9,  2),
+                    (2, 10, 3),
+                    (2, 11, 4),
+                    (2, 12, 5),
+                    (2, 13, 6);
+
+                -- Legs (workout_id = 3)
+                INSERT INTO workout_exercises (workout_id, exercise_id, position) VALUES
+                    (3, 14, 1),
+                    (3, 15, 2),
+                    (3, 16, 3),
+                    (3, 17, 4),
+                    (3, 18, 5),
+                    (3, 19, 6);
+            ",
+            kind: MigrationKind::Up,
+        },
     ];
 
     tauri::Builder::default()

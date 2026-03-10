@@ -2,13 +2,15 @@ import { toast } from 'sonner'
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute, useRouter } from '@tanstack/react-router'
 
-import { KpiCard } from '@/components/kpi-card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { H1, H2 } from '@/components/ui/typography'
-import { DailyCheckIn } from '@/components/daily-check-in'
+import { KpiCard, Tone } from '@/components/kpi-card'
+import { ChartAreaInteractive } from '@/components/charts/test-chart'
+import { CompleteCheckInForm } from '@/components/forms/complete-check-in-form'
 
 import { fetchKpisOptions } from '@/data/queries/fetch-kpis'
 import { fetchSettingsOptions } from '@/data/queries/fetch-settings'
+import { fetchKpisInIntervalOptions } from '@/data/queries/fetch-kpis-in-interval'
 
 export const Route = createFileRoute('/')({
   component: App,
@@ -17,9 +19,15 @@ export const Route = createFileRoute('/')({
 function App() {
   const { data: settings, isPending } = useQuery(fetchSettingsOptions)
   const { data: kpis, isPending: isKpisPending } = useQuery(fetchKpisOptions)
+  const { data: temporalKpis, isPending: isTemporalKpisPending } = useQuery(
+    fetchKpisInIntervalOptions,
+  )
+
+  console.log(temporalKpis)
+
   const router = useRouter()
 
-  if (isPending || isKpisPending) {
+  if (isPending || isKpisPending || isTemporalKpisPending) {
     return <AppSkeleton />
   }
 
@@ -32,9 +40,22 @@ function App() {
   const first = kpis?.weight_this_month?.first_checkin?.weight
 
   const weightVariationPercent =
-    typeof latest === 'number' && typeof first === 'number' && first !== 0
-      ? ((latest - first) / first) * 100
-      : null
+    latest && first && first !== 0 ? ((latest - first) / first) * 100 : null
+
+  const trend = weightVariationPercent
+    ? weightVariationPercent > 0.5
+      ? 'up'
+      : weightVariationPercent < 0.5
+        ? 'down'
+        : 'flat'
+    : 'flat'
+
+  let weightTone: Tone = 'default'
+  if (latest && first && settings) {
+    const latestDistance = Math.abs(latest - settings.goal_weight)
+    const firstDistance = Math.abs(first - settings.goal_weight)
+    weightTone = latestDistance < firstDistance ? 'success' : 'danger'
+  }
 
   return (
     <main className='relative flex flex-col flex-1'>
@@ -45,10 +66,10 @@ function App() {
             <KpiCard
               label='Weight this month'
               value={kpis.weight_this_month?.latest_checkin?.weight ?? '-'}
-              delta={weightVariationPercent ?? undefined}
-              trend='up'
+              delta={`${weightVariationPercent?.toFixed(2) ?? '- '}%`}
+              trend={trend}
+              tone={weightTone}
               size='lg'
-              tone='success'
               caption={`Goal: ${settings.goal_weight} kg`}
               className='flex-1'
             />
@@ -58,15 +79,15 @@ function App() {
               value={kpis.workouts_this_month}
               caption={`Goal: ${settings && settings.goal_weekly_workouts * 4} workouts`}
               size='lg'
-              tone='danger'
+              tone='default'
               className='flex-1'
             />
 
             <KpiCard
               label='Meal goals this month'
-              value={100}
+              value={kpis.meal_amount_percentage}
               size='lg'
-              caption='goal: 16 workouts'
+              caption={`Goal: ${settings && settings.goal_daily_meals * 4} meals`}
               className='flex-1'
             />
           </div>
@@ -74,8 +95,19 @@ function App() {
 
         <div className='mt-6'>
           <H2 className='mb-2 border-none'>Daily check-in</H2>
-          <DailyCheckIn />
+          <CompleteCheckInForm />
         </div>
+
+        <div className='mt-6'>
+          <H2 className='mb-2 border-none'>Stats</H2>
+          {temporalKpis ? (
+            <ChartAreaInteractive kpis={temporalKpis} />
+          ) : (
+            <Skeleton className='w-24 h-8' />
+          )}
+        </div>
+
+        <pre>{JSON.stringify(temporalKpis, null, 2)}</pre>
       </div>
     </main>
   )

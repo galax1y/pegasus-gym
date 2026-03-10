@@ -67,7 +67,7 @@ export function SettingsForm() {
       })
     },
     onError: (err) => {
-      console.error(err)
+      console.error('Error:', err)
       toast.error(JSON.stringify(err))
     },
   })

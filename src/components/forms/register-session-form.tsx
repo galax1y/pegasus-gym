@@ -5,7 +5,7 @@ import { useRouter } from '@tanstack/react-router'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
 import { Check, Dumbbell, Flame, Loader } from 'lucide-react'
-import { CalendarIcon, ClipboardIcon } from '@radix-ui/react-icons'
+import { CalendarIcon, ClipboardIcon, Cross1Icon } from '@radix-ui/react-icons'
 import { useMutation, useQueries, useQueryClient } from '@tanstack/react-query'
 
 import { useState } from 'react'
@@ -35,7 +35,7 @@ import {
 import { cn } from '@/lib/utils'
 
 import { fetchExercisesOptions } from '@/data/queries/fetch-exercises'
-import { registerWorkoutSession } from '@/data/mutations/register-workout-session'
+import { registerWorkoutSession } from '@/data/mutations/complete-check-in'
 import { fetchWorkoutsWithExercisesOptions } from '@/data/queries/fetch-workouts-with-exercises'
 
 const sessionExerciseSchema = z.object({
@@ -65,7 +65,10 @@ const sessionExerciseSchema = z.object({
 })
 
 const registerWorkoutSessionSchema = z.object({
-  workout_id: z.number().nonnegative({ error: 'Invalid workout id.' }),
+  workout_id: z
+    .number()
+    .nonnegative({ error: 'Invalid workout id.' })
+    .nullable(),
   performed_at: z.date({ error: 'Please select a valid date.' }),
   notes: z.string().optional(),
   session_exercises: z
@@ -115,7 +118,9 @@ export function RegisterSessionForm() {
   } = useMutation({
     mutationFn: registerWorkoutSession,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['sessions'] })
+      queryClient.invalidateQueries({
+        queryKey: ['sessions', 'kpis', 'kpi-interval'],
+      })
       toast.success('Session created successfully.')
       router.navigate({ to: '/' })
     },
@@ -200,6 +205,12 @@ export function RegisterSessionForm() {
                       <SelectValue placeholder='Choose a workout' />
                     </SelectTrigger>
                     <SelectContent>
+                      <SelectItem value={String(-1)}>
+                        <div className='flex items-center gap-2'>
+                          <Cross1Icon className='w-4 h-4' />
+                          <span>No workout</span>
+                        </div>
+                      </SelectItem>
                       {workoutsWithExercises &&
                         workoutsWithExercises.map((workout) => (
                           <SelectItem

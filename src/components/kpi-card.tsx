@@ -8,7 +8,7 @@ import * as React from 'react'
 
 import { cn } from '@/lib/utils'
 
-type Tone = 'default' | 'primary' | 'success' | 'warning' | 'danger'
+export type Tone = 'default' | 'primary' | 'success' | 'warning' | 'danger'
 type Size = 'sm' | 'md' | 'lg'
 type Trend = 'up' | 'down' | 'flat'
 

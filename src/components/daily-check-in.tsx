@@ -208,7 +208,7 @@ export function DailyCheckIn() {
 
           {currentStep === 'idle' && (
             <Button
-              disabled={isMutationPending || !!checkIn}
+              disabled={isMutationPending}
               onClick={handleStart}
               size='sm'
               className='gap-1.5'
@@ -366,73 +366,7 @@ export function DailyCheckIn() {
 
           {currentStep === 'session' && (
             <div className='flex-1'>
-              <div className='mb-2 flex items-center justify-between'>
-                <Label className='block text-xs font-medium text-muted-foreground'>
-                  Register your workout session
-                </Label>
-                {!sessionToday && (
-                  <Button
-                    className=''
-                    size='sm'
-                    onClick={() => setCurrentStep('complete')}
-                  >
-                    No workout today
-                    <ArrowRightIcon />
-                  </Button>
-                )}
-              </div>
-              {sessionToday ? (
-                <>
-                  <Lead>{workoutForTodaySession?.title}</Lead>
-
-                  <List className='mt-0'>
-                    {exercisesForTodaySession?.map((e) => (
-                      <li className='text-sm'>{e.name}</li>
-                    ))}
-                  </List>
-
-                  <Button
-                    size='sm'
-                    onClick={() =>
-                      handleSessionSelect(sessionToday.id.toString())
-                    }
-                  >
-                    Confirm <ArrowRightIcon />
-                  </Button>
-                </>
-              ) : (
-                <RegisterSessionForm />
-              )}
-
-              {/* <Select onValueChange={handleSessionSelect}>
-                <SelectTrigger className='w-full'>
-                  <SelectValue placeholder='Select todaya session' />
-                </SelectTrigger>
-                <SelectContent position='popper'>
-                  <SelectItem value='no-workout'>No workout</SelectItem>
-                  {sessions &&
-                    sessions
-                      .filter(
-                        (s) =>
-                          s.performed_at.getDate === new Date(today).getDate,
-                      )
-                      .map((session) => {
-                        const workout = workouts?.find(
-                          (w) => w.id === session.workout_id,
-                        )
-
-                        return (
-                          <SelectItem
-                            key={session.id}
-                            value={session.id.toString()}
-                          >
-                            {workout?.title ?? 'Not found.'}{' '}
-                            {format(session.performed_at, 'PPP')}
-                          </SelectItem>
-                        )
-                      })}
-                </SelectContent>
-              </Select> */}
+              <RegisterSessionForm />
             </div>
           )}
         </div>

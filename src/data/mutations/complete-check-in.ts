@@ -10,10 +10,18 @@ export const registerWorkoutSession = async ({
 }: RegisterWorkoutSessionSchema) => {
   const { lastInsertId } = await db.execute(
     `
-      INSERT INTO sessions (workout_id, performed_at, notes) VALUES
-      ($1, $2, $3);
+      INSERT INTO sessions (workout_id, performed_at, notes)
+      VALUES ($1, $2, $3);
     `,
     [workout_id, performed_at.toISOString(), notes],
+  )
+
+  await db.execute(
+    `
+      INSERT INTO check_ins ()
+      VALUES ($1, $2, $3)
+    `,
+    [performed_at.toISOString()],
   )
 
   if (!lastInsertId) {
